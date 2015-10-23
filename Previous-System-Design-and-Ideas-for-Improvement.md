@@ -75,7 +75,29 @@ For example:
 
 ## Cons
 * Flow of money is convoluted.
-* The number of flow accounts needed increases exponentially, N * (N – 1), with the number of parties, N, because you need a flow account from each party to every other party.
+* The number of flow accounts needed increases exponentially, `N * (N – 1)`, with the number of parties, `N`, because you need a flow account from each party to every other party.
 * Prone to human error.  For example, a human user might accidentally charge the wrong flow account for an expense and there is no checking system for revealing that error.
 
 ## Ideas for Improvement
+First and foremost, we want to try to improve the flow accounts since they seem to be the greatest obstacle to system scalability.  Rather than having an account from each party to every other party--1:1--why not have a single account that tracks all debts belonging to a single person--1:M?
+
+The other oddity is that expenses are logged in the Household Account, but the expenses aren't split until they reach the paying individual's account.  What happens if Mary paid $5 for the $20 pizza bill and Joseph paid $15, but both ate the same amount of pizza?  You would have to log the expense as fully paid by one party, then split the expense and then consider part of the money paid by the other person.  In this case, it would show in the books that:
+1. Joseph paid the entire pizza bill.
+2. $10 of the expense came from Joseph's Income, $10 gets charged to Mary.
+3. $5 comes from Mary's income.
+
+Or even more accurately, we treat the $5 as a loan to Joseph from Mary so Joseph can pay the full bill.
+1. Joseph's Account gets $5 from Mary's income.
+2. Mary charges Joseph for $5.
+3. Household gets charged the pizza bill.
+4. Joseph pays the pizza bill.
+5. $10 of the bill comes from Joseph's Income; Joseph charges Mary $10 for her share of the pizza bill.
+6. Mutual deficit kicks in, and the result is Mary owes Joseph $5.
+
+It works, but good Lord it is complicated!  What we want is:
+1. Household Account gets charged for $20.
+2. Mary gets charged for $10; Joseph gets charged for $10.
+3. Mary pays $5; Joseph pays $15.
+4. Mary owes Joseph $5.
+
+Let's try to address these in the design!
