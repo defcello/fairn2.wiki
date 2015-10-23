@@ -1,7 +1,5 @@
 Reflecting on the old design, let's now work out the new design.
 
-# High Level Design
-
 Recall the ideal logic we're trying to use:
 1. Household Account gets charged for $20.
 2. Mary gets charged for $10; Joseph gets charged for $10.
@@ -122,9 +120,3 @@ Let's test what happens if Mary leaves in the credit!  Let's say Joseph buys $40
   4. John->Household = $0
   5. Ezra->Household = $0
 6. And now the household coffers have enough money that Mary and Joseph could withdraw their overpay, or leave it in the coffers so they don't have to bother paying future deficits.
-
-# Software Design
-
-Now that we have the algorithm down, let's figure out how to implement it so that Fair'n<sup>2</sup> becomes a living, breathing program!
-
-**<<<<UNDER CONSTRUCTION>>>>**
