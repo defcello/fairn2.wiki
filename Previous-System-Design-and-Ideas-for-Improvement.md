@@ -75,6 +75,7 @@ For example:
 
 ## Cons
 * Flow of money is convoluted.
+* If 2 people chip in to paying the same bill, only one party may appear as paying for the bill and the other party pays the bill-payer as owing them for their share of the bill.
 * The number of flow accounts needed increases exponentially, `N * (N – 1)`, with the number of parties, `N`, because you need a flow account from each party to every other party.
 * Prone to human error.  For example, a human user might accidentally charge the wrong flow account for an expense and there is no checking system for revealing that error.
 
@@ -100,4 +101,4 @@ It works, but good Lord it is complicated!  What we want is:
 3. Mary pays $5; Joseph pays $15.
 4. Mary owes Joseph $5.
 
-Let's try to address these in the design!
+Let's try to address these problems in the new design!
