@@ -4,4 +4,5 @@ Welcome to the Fair'n<sup>2</sup> wiki!
 * [[Goal]]
 * [[Limits of the Software]]
 * [[Previous System Design and Ideas for Improvement]]
-* [[Design]]
+* [[High Level Design]]
+* [[Software Design]]
