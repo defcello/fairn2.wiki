@@ -7,6 +7,7 @@ Recall the ideal logic we're trying to use:
 4. Mary owes Joseph $5.
 
 The key step we need to fix is "Mary owes Joseph $5".  There is a LOT of complexity that comes from implementing that.  Let's consider creating flow accounts from individuals to the Household Account:
+
 1. Household Account gets charged for $20:
   1. Household Account = -$20
   2. Mary->Household = $0
@@ -39,6 +40,7 @@ MUCH BETTER!  The number of accounts is now `N + 1` where `N` is the number of p
 If we think of the household coffers as the sum of all the account balances, it works, as Joseph may not withdraw his $5 overpay until the sum of all accounts is >$5.  In a budgeting program, this sum could be captured by nesting the "Household Account", "Mary->Household", and "Joseph->Household" accounts inside of a single "Coffers" account.  Alternatively, the household coffers could be represented by an actual bank account.
 
 Okay!  This is looking really good!  Let's check how this works with a mutual deficit scenario.  Let's say Joseph bought $20 in pizza and Mary later bought $20 in beer:
+
 1. Household Account gets charged for $20 of pizza:
   1. Household Account = -$20
   2. Mary->Household = $0
@@ -66,6 +68,7 @@ Okay!  This is looking really good!  Let's check how this works with a mutual de
   3. Joseph->Household = $0
 
 SO MUCH BETTER!!!!  And scalable, too!  Let's say the household has 4 parties: Mary, Joseph, John, and Ezra.  The household receives a $200 electric bill that Mary pays for.  Previously, the 4 of them agreed to split the electric bill an even 4 ways:
+
 1. Household Account gets charged for $200 of electricity:
   1. Household Account = -$200
   2. Mary->Household = $0
@@ -94,6 +97,7 @@ SO MUCH BETTER!!!!  And scalable, too!  Let's say the household has 4 parties: M
 6. Coffers (sum of all account balances) now has a surplus of cash.  Mary may withdraw her money, or leave it as a credit for future expenses.
 
 Let's test what happens if Mary leaves in the credit!  Let's say Joseph buys $40 of pizza:
+
 1. Household Account gets charged for $40 of pizza:
   1. Household Account = -$40
   2. Mary->Household = +$150
