@@ -1,0 +1,1 @@
+The goal of “Fair’n2” is to create a program that facilitates the tracking of finances between residents of a multi-family home and ensures a fair split of the expenses while making the task of tracking these finances as easy as possible.
