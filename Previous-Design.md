@@ -1,4 +1,3 @@
-# Previous Design
 There may be a few changes, but I expect the design of this software is going to follow the same path as what I have been using with the budgeting software Buddi, where several accounts are used to track the flow of money and balances.  For a 2-person household of Mary and Joseph:
 
 * Household Account
