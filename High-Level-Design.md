@@ -1,7 +1,3 @@
-
-
-# TL;DR
-
 The new system design is going to employ `N + 1` accounts, where `N` is the number of paying parties.  Ultimately, Fair'n<sup>2</sup> is a ledger system tracking money between the following accounts:
 
 1. Expense accounts (places where money goes away forever)
@@ -14,7 +10,7 @@ The new system design is going to employ `N + 1` accounts, where `N` is the numb
   1. Income sources are used to replenish party cash accounts.
   1. In rare cases, the household account might have an income source (e.g. solar panels or other shared resource).  I don't plan on supporting this scenario right now.
 
-# For the cool readers
+# Thought Process and Examples
 
 Reflecting on the old design, let's now work out the new design.
 
