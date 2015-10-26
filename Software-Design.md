@@ -2,6 +2,7 @@ Now that we have the algorithm down, let's figure out how to implement it so tha
 
 ## Components
 I am a huge fan of the MVC design patter, so here we go!
+
 1. Model: SQL Database
   * As much as I love MongoDB, I think an SQL database makes the most sense for this application because it has a fairly static schema and I can't imagine it being easy to handle the ledger of expenses with MongoDB's max document size.
 2. Controller: Python program
