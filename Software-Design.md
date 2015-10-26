@@ -5,10 +5,10 @@ I am a huge fan of the MVC design patter, so here we go!
 
 1. **Model**: SQL Database
   * As much as I love MongoDB, I think an SQL database makes the most sense for this application because it has a fairly static schema and I can't imagine it being easy to handle the ledger of expenses with MongoDB's max document size.
-1. **Controller**: Python program
-  * We need a system between the database and the UI that knows how to manipulate the model.  For now, I'll use Python since I know it well and it's known as a good language for rapid development.
 1. **View**: Custom shell for now, and (eventually) a GUI.
   * The user interface well just be a shell for now.  The plan is to create a web application frontend once the design has been proven.
+1. **Controller**: Python program
+  * We need a system between the database and the UI that knows how to manipulate the model.  For now, I'll use Python since I know it well and it's known as a good language for rapid development.
 
 ## Database
 
