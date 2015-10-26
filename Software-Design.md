@@ -104,11 +104,11 @@ Let's consider a $200 electric bill example for Joseph and Mary.
     1. The household's `account_id`, `NULL` for `expense_id`, the electric company's `expensesrc_id`, the `expensetype_id` for "Electric Bill", the current date, an amount of `-$200`, and the `expensesplit_id` for "Per Person".
 1. Split expense:
   * `tbl_expense` gets 2 new records:
-    1. Mary's `account_id`, the `expense_id` for the household's expense record, `NULL` for `expensesrc_id` (no duplicate data!!!), `NULL` for `expensetype_id` (no duplicate data!!!), `NULL` for the date, amount of `-$100` (determined by $200 being split between 2 residents as indicated by "Per Person"), and `NULL` for `expensesplit_id`.
-    1. Joseph's `account_id`, the `expense_id` for the household's expense record, `NULL` for `expensesrc_id` (no duplicate data!!!), `NULL` for `expensetype_id` (no duplicate data!!!), `NULL` for the date, amount of `-$100` (determined by $200 being split between 2 residents as indicated by "Per Person"), and `NULL` for `expensesplit_id`.
+    1. Mary's `account_id`, the `expense_id` for the household's expense record, `NULL` for `expensesrc_id` (no duplicate data!), `NULL` for `expensetype_id` (no duplicate data!!), `NULL` for the date (no duplicate data!!!), amount of `-$100` (determined by $200 being split between 2 residents as indicated by "Per Person"), and `NULL` for `expensesplit_id` (no duplicate data!!!!).
+    1. Joseph's `account_id`, the `expense_id` for the household's expense record, `NULL` for `expensesrc_id` (no duplicate data!), `NULL` for `expensetype_id` (no duplicate data!!), `NULL` for the date (no duplicate data!!!), amount of `-$100` (determined by $200 being split between 2 residents as indicated by "Per Person"), and `NULL` for `expensesplit_id` (no duplicate data!!!!).
 1. Joseph paid the bill:
   * `tbl_expense` gets 1 new record:
-    1. Joseph's `account_id`, the `expense_id` for the household's expense record, `NULL` for `expensesrc_id` (no duplicate data!!!), `NULL` for `expensetype_id` (no duplicate data!!!), `NULL` for the date, amount of `+$200`, and `NULL` for `expensesplit_id`.
+    1. Joseph's `account_id`, the `expense_id` for the household's expense record, `NULL` for `expensesrc_id` (no duplicate data!!!), `NULL` for `expensetype_id` (no duplicate data!!!), date of Joseph's payment, amount of `+$200`, and `NULL` for `expensesplit_id`.
 
 
 At this point.
