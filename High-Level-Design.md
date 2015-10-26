@@ -1,3 +1,21 @@
+
+
+# TL;DR
+
+The new system design is going to employ `N + 1` accounts, where `N` is the number of paying parties.  Ultimately, Fair'n<sup>2</sup> is a ledger system tracking money between the following accounts:
+
+1. Expense accounts (places where money goes away forever)
+1. The household cash account (community pool of money)
+  1. Money is withdrawn from the household cash account to pay expenses.
+1. Individual party cash accounts (typically each paying entity involved in the household)
+  1. Money is withdrawn from party cash accounts to give the household cash account enough money to pay expenses.  How expenses get split between parties is determined on a per expense basis, though usually handled by default rules for certain expense types (e.g. electric bill, water bill, food, etc.).
+  1. Parties include 0 to many residents.  Most parties will consist of 1 resident each (the resident is also the paying party) but can be 2 or more residents for families.  I can't really think of a good scenario for a 0-resident party other than maybe a landlord.
+1. Individual party income sources (for now just a single cash source, but maybe in a full site scenario we could integrate bank accounts, credit cards, and Bitcoin).
+  1. Income sources are used to replenish party cash accounts.
+  1. In rare cases, the household account might have an income source (e.g. solar panels or other shared resource).  I don't plan on supporting this scenario right now.
+
+# For the cool readers
+
 Reflecting on the old design, let's now work out the new design.
 
 Recall the ideal logic we're trying to use:
@@ -125,13 +143,3 @@ Let's test what happens if Mary leaves in the credit!  Let's say Joseph buys $40
   1. John->Household = $0
   1. Ezra->Household = $0
 1. And now the household coffers have enough money that Mary and Joseph could withdraw their overpay, or leave it in the coffers so they don't have to bother paying future deficits.
-
-# TL;DR
-
-The new system design is going to employ `N + 1` accounts, where `N` is the number of paying parties.  Ultimately, Fair'n<sup>2</sup> is a ledger system tracking money between the following accounts:
-
-1. Expense accounts (places where money goes away forever)
-1. The household cash account (community pool of money)
-1. Individual party cash accounts (typically each paying entity involved in the household)
-  1. Parties include 0 to many residents, with most parties will consist of 1 resident each (the resident is also the paying party) but can be 2 or more for families with combined incomes.  I can't really think of a good scenarios for 0 residents other than maybe a landlord.
-1. Individual party income sources (for now just a single cash source, but maybe in a full site scenario we could integrate bank accounts, credit cards, and Bitcoin).
