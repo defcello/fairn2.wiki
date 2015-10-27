@@ -46,7 +46,7 @@ I am a huge fan of the MVC design pattern, so here we go!
 1. **tbl_partytype** - Records of types of financial parties.
   * `id` - Identity column.  Autonum.
   * `name` - VarChar().  Right now, will only be "household" or "financial".
-1. **tbl_party_person** - Records of people belonging to a given party.
+1. **tbl_party_person** - Records of people belonging to a given party.  For "household" party types, this will indicate residents of that household.  For "financial" party types, this will indicate members of the party.
   * `id` - Identity column.  Autonum.
   * `party_id` - Foreign key to `tbl_party`.
   * `person_id` - Foreign key to `tbl_person`.
@@ -56,9 +56,6 @@ I am a huge fan of the MVC design pattern, so here we go!
   * `parent_party_id` - Foreign key to `tbl_party`.  Should only point to "household" party types.
   * `child_party_id` - Foreign key to `tbl_party`.  Should only point to "financial" party types.
   * `datestart` - Date/Time.  Starting point for the relationship.
-1. **tbl_expensesrc** - Records of sources for expenses.  For example, a particular electric company.
-  * `id` - Identity column.  Autonum.
-  * `name` - VarChar()
 1. **tbl_expensetype** - Records of types of expenses.  For example, "Electric Bill" and "Water Bill".
   * `id` - Identity column.  Autonum.
   * `name` - VarChar()
