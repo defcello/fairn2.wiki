@@ -112,16 +112,20 @@ Let's consider a $200 electric bill from Appalachian Power for a household with 
     1. `user_account="Awesomest House on Earth", expense_account="Appalachian Power", split="By Person"`
 1. Log expense:
   * `tbl_ledger` gets 1 new record:
-    1. `src_account="Awesomest House on Earth", dst_account="Appalachian Power", amount="$200", split="By Person"`
+    1. `src_account="Awesomest House on Earth", dst_account="Appalachian Power", amount="$200", parent_ledger=NULL, split="By Person"`
 1. Split expense:
   * `tbl_ledger` gets 2 new records:
-    1. `src_account="Joseph is Awesome", dst_account="Awesomest House on Earth", amount="$100", split=NULL`
-    1. `src_account="Awesomest House on Earth", dst_account="Appalachian Power", amount="$200", split="By Person"`
-    1. Mary's `account_id`, the `expense_id` for the household's expense record, `NULL` for `expensesrc_id` (no duplicate data!), `NULL` for `expensetype_id` (no duplicate data!!), `NULL` for the date (no duplicate data!!!), amount of `-$100` (determined by $200 being split between 2 residents as indicated by "Per Person"), and `NULL` for `expensesplit_id` (no duplicate data!!!!).
-    1. Joseph's `account_id`, the `expense_id` for the household's expense record, `NULL` for `expensesrc_id` (no duplicate data!), `NULL` for `expensetype_id` (no duplicate data!!), `NULL` for the date (no duplicate data!!!), amount of `-$100` (determined by $200 being split between 2 residents as indicated by "Per Person"), and `NULL` for `expensesplit_id` (no duplicate data!!!!).
+    1. `src_account="Joseph is Awesome", dst_account="Awesomest House on Earth", amount="$100", parent_ledger=<The $200 transaction from household cash to electric company>, split=NULL`
+    1. `src_account="Mary is More Awesome", dst_account="Awesomest House on Earth", amount="$100", parent_ledger=<The $200 transaction from household cash to electric company>, split=NULL`
 1. Joseph paid the bill:
-  * `tbl_expense` gets 1 new record:
-    1. Joseph's `account_id`, the `expense_id` for the household's expense record, `NULL` for `expensesrc_id` (no duplicate data!!!), `NULL` for `expensetype_id` (no duplicate data!!!), date of Joseph's payment, amount of `+$200`, and `NULL` for `expensesplit_id`.
+  * `tbl_ledger` gets 1 new record:
+    1. `src_account="Joseph's Income", dst_account="Joseph is Awesome", amount="$200", parent_ledger=<The $200 transaction from household cash to electric company>, split=NULL`
+1. Mary pays her share of the bill:
+  * `tbl_ledger` gets 1 new record:
+    1. `src_account="Mary's Income", dst_account="Mary is More Awesome", amount="$100", parent_ledger=<The $200 transaction from household cash to electric company>, split=NULL`
+1. Joseph withdraws his $100 overpay:
+  * `tbl_ledger` gets 1 new record:
+    1. `src_account="Joseph is Awesome", dst_account="Joseph's Income", amount="$100", parent_ledger=NULL, split=NULL`
 
 
 At this point.
