@@ -20,6 +20,7 @@ I am a huge fan of the MVC design pattern, so here we go!
   * `dst_account_id` - Foreign key to `tbl_account`.
   * `amount` - Amount in U.S. dollars of the transaction.  Since we have a direction already defined, there should never be a negative amount (indicating a backwards flow).
   * `datecreated` - Date/Time.  When the expense was charged to the account.
+  * `parent_ledger_id` - Foreign key to `tbl_ledger`.  Indicates the transaction that initiated the transfer.
   * `split_id` - Foreign key to `tbl_split`.  Indicates what split was used to distribute the amount to the party accounts.  `NULL` if transaction does NOT go to/from a household account.
   * `dateupdated` - Date/Time.  When the expense was last modified.
   * `notes` - VarChar().  May be `NULL`.
@@ -28,7 +29,6 @@ I am a huge fan of the MVC design pattern, so here we go!
   * `accounttype_id` - Foreign key to `tbl_accounttype`.
   * `party_id` - Foreign key to `tbl_party`.
   * `datecreated` - Date/Time.  When the account was created.
-  * `expensesrc_id` - Foreign key to `tbl_expensesrc`.  `NULL` if the account is not of type "expense".
   * `expensetype_id` - Foreign key to `tbl_expensetype`.  `NULL` if the account is not of type "expense".
 1. **tbl_accounttype** - Records of account types.
   * `id` - Identity column.  Autonum.
@@ -62,8 +62,7 @@ I am a huge fan of the MVC design pattern, so here we go!
 1. **tbl_expensesplitdefault** - Records of default expense splits.
   * `id` - Identity column.  Autonum.
   * `user_account_id` - Foreign key to `tbl_account`.  Indicates the user this default is associated with.  Important for providing defaults on a per-person/per-household basis.
-  * `expense_account_id` - Foreign key to `tbl_account`.  Indicates the expense account this default is associated with.  Typically `NULL` indicating the default is only a function of `expensetype_id`.
-  * `expensetype_id` - Foreign key to `tbl_expensetype`.
+  * `expense_account_id` - Foreign key to `tbl_account`.  Indicates the expense account this default is associated with.
   * `split_id` - Foreign key to `tbl_split`.
 1. **tbl_split** - Records of various expense splits.
   * `id` - Identity column.  Autonum.
@@ -103,18 +102,21 @@ Let's consider a $200 electric bill from Appalachian Power for a household with 
     1. `accounttype="household cash", party="Awesomest House on Earth"`
     1. `accounttype="party cash", party="Joseph is Awesome"`
     1. `accounttype="party cash", party="Mary is More Awesome"`
-    1. `accounttype="expense", party="Appalachian Power", expensesrc=`,
+    1. `accounttype="expense", party="Appalachian Power", expensetype="Electric Bill"`
     1. `accounttype="income", party="Joseph's Income"`
     1. `accounttype="income", party="Mary's Income"`
   * `tbl_expensetype` has 1 record "Electric Bill".
-  * `tbl_expensesplittype` has 1 record "By Person".
-  * `tbl_expensesplit` has 1 record: the `expensesplittype_id` for "By Person".
+  * `tbl_splittype` has 1 record "By Person".
+  * `tbl_split` has 1 record: the `splittype_id` for "By Person".
+  * `tbl_expensesplitdefault` has 1 record:
+    1. `user_account="Awesomest House on Earth", expense_account="Appalachian Power", split="By Person"`
 1. Log expense:
-  * `tbl_expensesrc` gets a new record for the electric company (if one doesn't already exist).
-  * `tbl_expense` gets 1 new record:
-    1. The household's `account_id`, `NULL` for `expense_id`, the electric company's `expensesrc_id`, the `expensetype_id` for "Electric Bill", the current date, an amount of `-$200`, and the `expensesplit_id` for "Per Person".
+  * `tbl_ledger` gets 1 new record:
+    1. `src_account="Awesomest House on Earth", dst_account="Appalachian Power", amount="$200", split="By Person"`
 1. Split expense:
-  * `tbl_expense` gets 2 new records:
+  * `tbl_ledger` gets 2 new records:
+    1. `src_account="Joseph is Awesome", dst_account="Awesomest House on Earth", amount="$100", split=NULL`
+    1. `src_account="Awesomest House on Earth", dst_account="Appalachian Power", amount="$200", split="By Person"`
     1. Mary's `account_id`, the `expense_id` for the household's expense record, `NULL` for `expensesrc_id` (no duplicate data!), `NULL` for `expensetype_id` (no duplicate data!!), `NULL` for the date (no duplicate data!!!), amount of `-$100` (determined by $200 being split between 2 residents as indicated by "Per Person"), and `NULL` for `expensesplit_id` (no duplicate data!!!!).
     1. Joseph's `account_id`, the `expense_id` for the household's expense record, `NULL` for `expensesrc_id` (no duplicate data!), `NULL` for `expensetype_id` (no duplicate data!!), `NULL` for the date (no duplicate data!!!), amount of `-$100` (determined by $200 being split between 2 residents as indicated by "Per Person"), and `NULL` for `expensesplit_id` (no duplicate data!!!!).
 1. Joseph paid the bill:
