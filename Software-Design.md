@@ -26,20 +26,19 @@ I am a huge fan of the MVC design pattern, so here we go!
 1. **tbl_account** - Records of accounts.  We always require `household_id` to enable parties to exist in multiple households.  Finally, this doubles as a M:M relationship table between `tbl_household` and `tbl_party`.
   * `id` - Identity column.  Autonum.
   * `accounttype_id` - Foreign key to `tbl_accounttype`.
-  * `household_id` - Foreign key to `tbl_household`.
-  * `party_id` - Foreign key to `tbl_party`.  If `NULL`, this is a household account.
+  * `party_id` - Foreign key to `tbl_party`.
   * `datecreated` - Date/Time.  When the account was created.
-  * `expensesrc_id` - Foreign key to `tbl_expensesrc`.
-  * `expensetype_id` - Foreign key to `tbl_expensetype`.
-1. **tbl_accounttype** - Records of account types.  This includes 4 types of accounts: "expense", "household cash", "party cash", and "income".
+  * `expensesrc_id` - Foreign key to `tbl_expensesrc`.  `NULL` if the account is not of type "expense".
+  * `expensetype_id` - Foreign key to `tbl_expensetype`.  `NULL` if the account is not of type "expense".
+1. **tbl_accounttype** - Records of account types.
   * `id` - Identity column.  Autonum.
-  * `name` - VarChar().
+  * `name` - VarChar().  There will be 4 types of accounts: "expense", "household cash", "party cash", and "income".
 1. **tbl_person** - Records of the people involved with this system.
   * `id` - Identity column.  Autonum.
   * `lastname` - VarChar().
   * `firstname` - VarChar().
-  * `companyname` - VarChar().
   * `dateadded` - Date/Time.
+  * `email` - VarChar().
 1. **tbl_party** - Records of financial parties.
   * `id` - Identity column.  Autonum.
   * `name` - VarChar().
@@ -52,10 +51,10 @@ I am a huge fan of the MVC design pattern, so here we go!
   * `party_id` - Foreign key to `tbl_party`.
   * `person_id` - Foreign key to `tbl_person`.
   * `datestart` - Date/Time.  Starting point for the relationship.
-1. **tbl_household_party** - Records of parties belonging to a household.
+1. **tbl_party_party** - For now, records of parties belonging to a given household.
   * `id` - Identity column.  Autonum.
-  * `party_id` - Foreign key to `tbl_party`.  Should only point to "household" party types.
-  * `party_id` - Foreign key to `tbl_party`.  Should only point to "financial" party types.
+  * `parent_party_id` - Foreign key to `tbl_party`.  Should only point to "household" party types.
+  * `child_party_id` - Foreign key to `tbl_party`.  Should only point to "financial" party types.
   * `datestart` - Date/Time.  Starting point for the relationship.
 1. **tbl_expensesrc** - Records of sources for expenses.  For example, a particular electric company.
   * `id` - Identity column.  Autonum.
@@ -65,9 +64,10 @@ I am a huge fan of the MVC design pattern, so here we go!
   * `name` - VarChar()
 1. **tbl_expensesplitdefault** - Records of default expense splits.
   * `id` - Identity column.  Autonum.
+  * `account_id` - Foreign key to `tbl_account`.  Important for providing defaults on a per-person/per-household basis.
+  * `expensesrc_id` - Foreign key to `tbl_expensesrc`.  Typically `NULL` indicating the default is only a function of `expensetype_id`.
   * `expensetype_id` - Foreign key to `tbl_expensetype`.
-  * `account_id` - Foreign key to `tbl_account`.  We key off `tbl_account` rather than `tbl_household` to enable personalized defaults or multiple accounts per household, though I don't anticipate us using either of those functions.
-  * `expensesplit_id` - Foreign key to `tbl_split`.
+  * `split_id` - Foreign key to `tbl_split`.
 1. **tbl_split** - Records of various expense splits.
   * `id` - Identity column.  Autonum.
   * `splittype_id` - Foreign key to `tbl_splittype`.  Tells the controller how to generate the split.
