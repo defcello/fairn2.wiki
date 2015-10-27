@@ -64,8 +64,8 @@ I am a huge fan of the MVC design pattern, so here we go!
   * `name` - VarChar()
 1. **tbl_expensesplitdefault** - Records of default expense splits.
   * `id` - Identity column.  Autonum.
-  * `account_id` - Foreign key to `tbl_account`.  Important for providing defaults on a per-person/per-household basis.
-  * `expensesrc_id` - Foreign key to `tbl_expensesrc`.  Typically `NULL` indicating the default is only a function of `expensetype_id`.
+  * `user_account_id` - Foreign key to `tbl_account`.  Indicates the user this default is associated with.  Important for providing defaults on a per-person/per-household basis.
+  * `expense_account_id` - Foreign key to `tbl_account`.  Indicates the expense account this default is associated with.  Typically `NULL` indicating the default is only a function of `expensetype_id`.
   * `expensetype_id` - Foreign key to `tbl_expensetype`.
   * `split_id` - Foreign key to `tbl_split`.
 1. **tbl_split** - Records of various expense splits.
@@ -91,15 +91,24 @@ I am a huge fan of the MVC design pattern, so here we go!
 
 ### Applied Example
 
-Let's consider a $200 electric bill example for Joseph and Mary.
+Let's consider a $200 electric bill from Appalachian Power for a household with Joseph and Mary.
 
 1. Initialize rows:
-  * `tbl_household` has 1 record for their residence.
-  * `tbl_resident` has 2 records: one for Joseph and one for Mary.
-  * `tbl_party` has 2 records: one for a party containing just Joseph and one for a party containing just Mary.
-  * `tbl_party_resident` has 2 records associating Mary and Joseph to their respective parties.
-  * `tbl_household_party` has 2 records associating Mary's and Joseph's parties with the household.
-  * `tbl_account` has 3 records: household, Mary's party, and Joseph's party.
+  * `tbl_person` has 2 records: one for Joseph and one for Mary.
+  * `tbl_party` has 4 records:
+    1. `name="Appalachian Power", partytype="financial"`
+    1. `name="Joseph is Awesome", partytype="financial"`
+    1. `name="Mary is More Awesome", partytype="financial"`
+    1. `name="Awesomest House on Earth", partytype="household"`
+  * `tbl_party_person` has 2 records associating Mary and Joseph to their respective parties "Mary is More Awesome" and "Joseph is Awesome".
+  * `tbl_party_party` has 2 records associating parties "Mary is More Awesome" and "Joseph is Awesome" as child parties of the household party.
+  * `tbl_account` has 6 records:
+    1. `accounttype="household cash", party="Awesomest House on Earth"`
+    1. `accounttype="party cash", party="Joseph is Awesome"`
+    1. `accounttype="party cash", party="Mary is More Awesome"`
+    1. `accounttype="expense", party="Appalachian Power", expensesrc=`,
+    1. `accounttype="income", party="Joseph's Income"`
+    1. `accounttype="income", party="Mary's Income"`
   * `tbl_expensetype` has 1 record "Electric Bill".
   * `tbl_expensesplittype` has 1 record "By Person".
   * `tbl_expensesplit` has 1 record: the `expensesplittype_id` for "By Person".
