@@ -1,7 +1,7 @@
 Now that we have the algorithm down, let's figure out how to implement it so that Fair'n<sup>2</sup> becomes a living, breathing program!
 
 ## Components
-I am a huge fan of the MVC design patter, so here we go!
+I am a huge fan of the MVC design pattern, so here we go!
 
 1. **Model**: SQL Database
   * As much as I love MongoDB, I think an SQL database makes the most sense for this application because it has a fairly static schema and I can't imagine it being easy to handle the ledger of expenses with MongoDB's max document size.
@@ -14,44 +14,49 @@ I am a huge fan of the MVC design patter, so here we go!
 
 ### Tables:
 
-1. **tbl_resident** - Records of the residents of the household.
+1. **tbl_ledger** - Records of movements of money between accounts.
   * `id` - Identity column.  Autonum.
-  * `lastname` - VarChar()
-  * `firstname` - VarChar()
-1. **tbl_party** - Records of the parties involved in finances.
+  * `src_account_id` - Foreign key to `tbl_account`.
+  * `dst_account_id` - Foreign key to `tbl_account`.
+  * `amount` - Amount in U.S. dollars of the transaction.  Since we have a direction already defined, there should never be a negative amount (indicating a backwards flow).
+  * `datecreated` - Date/Time.  When the expense was charged to the account.
+  * `split_id` - Foreign key to `tbl_split`.  Indicates what split was used to distribute the amount to the party accounts.  `NULL` if transaction does NOT go to/from a household account.
+  * `dateupdated` - Date/Time.  When the expense was last modified.
+  * `notes` - VarChar().  May be `NULL`.
+1. **tbl_account** - Records of accounts.  We always require `household_id` to enable parties to exist in multiple households.  Finally, this doubles as a M:M relationship table between `tbl_household` and `tbl_party`.
   * `id` - Identity column.  Autonum.
-  * `name` - VarChar()
-1. **tbl_party_resident** - Records of residents belonging to a given party.
-  * `id` - Identity column.  Autonum.
-  * `party_id` - Foreign key to `tbl_party`.
-  * `resident_id` - Foreign key to `tbl_resident`.
-  * `startdate` - Date/Time.  Starting point for the relationship.
-  * `enddate` - Date/Time.  Ending point for the relationship.
-1. **tbl_household** - Records of the individual households represented in the system.
-  * `id` - Identity column.  Autonum.
-  * `name` - VarChar()
-1. **tbl_household_party** - Records of parties belonging to a household.
-  * `id` - Identity column.  Autonum.
+  * `accounttype_id` - Foreign key to `tbl_accounttype`.
   * `household_id` - Foreign key to `tbl_household`.
-  * `party_id` - Foreign key to `tbl_party`.
-  * `datestart` - Date/Time.  Starting point for the relationship.
-  * `dateend` - Date/Time.  Ending point for the relationship.
-1. **tbl_account** - Records of accounts.  This includes two types of accounts: "household" and "party".  The type is dictated by whether or not `party_id` is provided.  We always require `household_id` to enable parties to exist in multiple households.  Finally, this doubles as a M:M relationship table between `tbl_household` and `tbl_party`.
-  * `id` - Identity column.  Autonum.
-  * `household_id` - Foreign key to `tbl_household`.
-  * `party_id` - Foreign key to `tbl_party`.  If `NULL`, this is the household account.
+  * `party_id` - Foreign key to `tbl_party`.  If `NULL`, this is a household account.
   * `datecreated` - Date/Time.  When the account was created.
-1. **tbl_expense** - Records of expenses charged to individual accounts.
-  * `id` - Identity column.  Autonum.
-  * `account_id` - Foreign key to `tbl_account`.
-  * `expense_id` - Foreign key to `tbl_expense`.  Indicates which household expense generated this party expense.  Will be `NULL` for household expenses.
   * `expensesrc_id` - Foreign key to `tbl_expensesrc`.
   * `expensetype_id` - Foreign key to `tbl_expensetype`.
-  * `datecreated` - Date/Time.  When the expense was charged to the account.
-  * `dateupdated` - Date/Time.  When the expense was last modified.
-  * `amount` - Amount in U.S. dollars of the expense.  For global consistency, we'll use negative numbers for losing money (expenses) and positive numbers for gaining money (refunds; house has solar panels and turns a profit).
-  * `expensesplit_id` - Foreign key to `tbl_expensesplit`.  Indicates what split was used.  `NULL` if expense is not going to a household account (a.k.a. split is only applied to household expenses).
-  * `notes` - VarChar().  May be `NULL
+1. **tbl_accounttype** - Records of account types.  This includes 4 types of accounts: "expense", "household cash", "party cash", and "income".
+  * `id` - Identity column.  Autonum.
+  * `name` - VarChar().
+1. **tbl_person** - Records of the people involved with this system.
+  * `id` - Identity column.  Autonum.
+  * `lastname` - VarChar().
+  * `firstname` - VarChar().
+  * `companyname` - VarChar().
+  * `dateadded` - Date/Time.
+1. **tbl_party** - Records of financial parties.
+  * `id` - Identity column.  Autonum.
+  * `name` - VarChar().
+  * `partytype_id` - Foreign key to `tbl_partytype`.
+1. **tbl_partytype** - Records of types of financial parties.
+  * `id` - Identity column.  Autonum.
+  * `name` - VarChar().  Right now, will only be "household" or "financial".
+1. **tbl_party_person** - Records of people belonging to a given party.
+  * `id` - Identity column.  Autonum.
+  * `party_id` - Foreign key to `tbl_party`.
+  * `person_id` - Foreign key to `tbl_person`.
+  * `datestart` - Date/Time.  Starting point for the relationship.
+1. **tbl_household_party** - Records of parties belonging to a household.
+  * `id` - Identity column.  Autonum.
+  * `party_id` - Foreign key to `tbl_party`.  Should only point to "household" party types.
+  * `party_id` - Foreign key to `tbl_party`.  Should only point to "financial" party types.
+  * `datestart` - Date/Time.  Starting point for the relationship.
 1. **tbl_expensesrc** - Records of sources for expenses.  For example, a particular electric company.
   * `id` - Identity column.  Autonum.
   * `name` - VarChar()
@@ -62,21 +67,21 @@ I am a huge fan of the MVC design patter, so here we go!
   * `id` - Identity column.  Autonum.
   * `expensetype_id` - Foreign key to `tbl_expensetype`.
   * `account_id` - Foreign key to `tbl_account`.  We key off `tbl_account` rather than `tbl_household` to enable personalized defaults or multiple accounts per household, though I don't anticipate us using either of those functions.
-  * `expensesplit_id` - Foreign key to `tbl_expensesplit`.
-1. **tbl_expensesplit** - Records of various expense splits.
+  * `expensesplit_id` - Foreign key to `tbl_split`.
+1. **tbl_split** - Records of various expense splits.
   * `id` - Identity column.  Autonum.
-  * `expensesplittype_id` - Foreign key to `tbl_expensesplittype`.  Tells the controller how to generate the split.
-1. **tbl_expensesplittype** - Records of types of expense splits.
+  * `splittype_id` - Foreign key to `tbl_splittype`.  Tells the controller how to generate the split.
+1. **tbl_splittype** - Records of types of expense splits.
   * `id` - Identity column.  Autonum.
   * `name` - VarChar().  Name for the type.  For example, "Per Party", "Per Person", "Per Square Footage", "Custom Percentage", "Function".
-1. **tbl_expensesplitcustpercent** - Records of splits for each person for each expense split.
+1. **tbl_splitcustpercent** - Records of splits for each person for each expense split.
   * `id` - Identity column.  Autonum.
-  * `expensesplit_id` - Foreign key to `tbl_expensesplit`.
+  * `split_id` - Foreign key to `tbl_split`.
   * `account_id` - Foreign key to `tbl_account`.
   * `percentage` - Float.  The sum of `percentage`s across all `account_id`s for a single `expensesplit_id` should always be 100%.
-1. **tbl_expensesplitcustfunction** - Records of functions for conducting splits of expenses.
+1. **tbl_splitcustfunction** - Records of functions for conducting splits of expenses.
   * `id` - Identity column.  Autonum.
-  * `expensesplit_id` - Foreign key to `tbl_expensesplit`.
+  * `split_id` - Foreign key to `tbl_split`.
   * `codetype_id` - Foreign key to `tbl_codetype`.  Tells the controller how to execute the contents of `splitcode`.
   * `code` - VarChar().  Code used to generate the function for calculating the split.  Should be `NULL` for `splittype_id`s that aren't for "Function".
 1. **tbl_codetype** - Records of types of code.
