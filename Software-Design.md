@@ -20,7 +20,7 @@ I am a huge fan of the MVC design pattern, so here we go!
   * `expensetype_id` - Foreign key to `tbl_expensetype`.  `NULL` if the account is not of type "expense".
   * `householdaccount_id` - Foreign key to `tbl_account`.  Indicates which "household cash" account this account belongs to.
   * `datecreated` - Date/Time.  When the account was created.
-1. **tbl_account_person - Associates people to accounts.  Done here since household accounts may have multiple persons (residents).
+1. **tbl_account_person** - Associates people to accounts.  Done here since household accounts may have multiple persons (residents).
   * `id` - Identity column.  Autonum.
   * `account_id` - Foreign key to `tbl_account`.
   * `person_id` - Foreign key to `tbl_person`.  Indicates who owns this account.  May be `NULL` for "expense" accounts.
@@ -66,15 +66,15 @@ I am a huge fan of the MVC design pattern, so here we go!
   * `name` - VarChar().  Name for the type.  For example, "Per Party", "Per Person", "Per Square Footage", "Custom Percentage", "Function".
 
 ### Probably not going to use these tables...
-_1. **tbl_splitcustfunction** - Records of functions for conducting splits of expenses._
-  _* `id` - Identity column.  Autonum._
-  _* `split_id` - Foreign key to `tbl_split`._
-  _* `codetype_id` - Foreign key to `tbl_codetype`.  Tells the controller how to execute the contents of `splitcode`._
-  _* `code` - VarChar().  Code used to generate the function for calculating the split.  Should be `NULL` for `splittype_id`s that aren't for "Function"._
-_1. **tbl_codetype** - Records of types of code._
-  _* `id` - Identity column.  Autonum._
-  _* `language` - VarChar().  For example, "Python"._
-  _* `version` - VarChar().  For example, "3.5"._
+1. _**tbl_splitcustfunction** - Records of functions for conducting splits of expenses._
+  * _`id` - Identity column.  Autonum._
+  * _`split_id` - Foreign key to `tbl_split`._
+  * _`codetype_id` - Foreign key to `tbl_codetype`.  Tells the controller how to execute the contents of `splitcode`._
+  * _`code` - VarChar().  Code used to generate the function for calculating the split.  Should be `NULL` for `splittype_id`s that aren't for "Function"._
+1. _**tbl_codetype** - Records of types of code._
+  * _`id` - Identity column.  Autonum._
+  * _`language` - VarChar().  For example, "Python"._
+  * _`version` - VarChar().  For example, "3.5"._
 
 ### Applied Example
 
@@ -84,11 +84,11 @@ Let's consider a $200 electric bill from Appalachian Power for a household with 
   * `tbl_person` has 2 records: one for Joseph and one for Mary.
   * `tbl_account` has 6 records:
     1. `name="Appalachian Power", accounttype="expense", expensetype="Electric Bill"`
+    1. `name="Awesomest House on Earth", partytype="household cash"`
     1. `name="Joseph's Account", accounttype="party cash"`
     1. `name="Joseph's Income", accounttype="income"`
     1. `name="Mary's Account", accounttype="party cash"`
     1. `name="Mary's Income", accounttype="income"`
-    1. `name="Awesomest House on Earth", partytype="household cash"`
   * `tbl_expensetype` has 1 record "Electric Bill".
   * `tbl_splittype` has 1 record "By Person".
   * `tbl_split` has 1 record: the `splittype_id` for "By Person".
