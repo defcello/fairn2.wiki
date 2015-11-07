@@ -30,12 +30,8 @@ I am a huge fan of the MVC design pattern, so here we go!
   * `person_id` - Foreign key to `tbl_person`.  Indicates who owns this account.
   * `accounttype_id` - Foreign key to `tbl_accounttype`.
   * `expensetype_id` - Foreign key to `tbl_expensetype`.  `NULL` if the account is not of type "expense".
-  * `party_id` - Foreign key to `tbl_party`.  Indicates which party this account belongs to.
+  * `householdaccount_id` - Foreign key to `tbl_account`.  Indicates which "household cash" account this account belongs to.
   * `datecreated` - Date/Time.  When the account was created.
-1. **tbl_party** - Records of financial parties.  Each record associates to zero or more `tbl_account` records.
-  * `id` - Identity column.  Autonum.
-  * `name` - VarChar().
-  * `partytype_id` - Foreign key to `tbl_partytype`.
 1. **tbl_person** - Records of the people involved with this system.
   * `id` - Identity column.  Autonum.
   * `lastname` - VarChar().
@@ -58,9 +54,6 @@ I am a huge fan of the MVC design pattern, so here we go!
 1. **tbl_expensetype** - Records of types of expenses.  For example, "Electric Bill" and "Water Bill".
   * `id` - Identity column.  Autonum.
   * `name` - VarChar()
-1. **tbl_partytype** - Records of types of financial parties.
-  * `id` - Identity column.  Autonum.
-  * `name` - VarChar().  Right now, will only be "household" or "financial".
 1. **tbl_splitcustpercent** - Records of splits for each person for each expense split.
   * `id` - Identity column.  Autonum.
   * `split_id` - Foreign key to `tbl_split`.
