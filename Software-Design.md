@@ -12,6 +12,8 @@ I am a huge fan of the MVC design pattern, so here we go!
 
 ## Database
 
+This is a initial design of the database.  For an up-to-date design, please see the "P:\coding\2015.07.17 - Fairn2\fairn2\user\default\mysqlmodel.mwb"
+
 ### Core Tables
 1. **tbl_account** - Records of accounts.
   * `id` - Identity column.  Autonum.
@@ -53,9 +55,9 @@ I am a huge fan of the MVC design pattern, so here we go!
   * `user_account_id` - Foreign key to `tbl_account`.  Indicates the user this default is associated with.  Important for providing defaults on a per-person/per-household basis.  May be `NULL` for a generic default.
   * `expense_account_id` - Foreign key to `tbl_account`.  Indicates the expense account this default is associated with.
   * `split_id` - Foreign key to `tbl_split`.
-1. **tbl_expensetype** - Records of types of expenses.  For example, "Electric Bill" and "Water Bill".
+1. **tbl_expensetype** - Records of types of expenses.
   * `id` - Identity column.  Autonum.
-  * `name` - VarChar()
+  * `name` - VarChar().  For example, "Electric Bill" and "Water Bill".
 1. **tbl_splitcustpercent** - Records of splits for each person for each expense split.
   * `id` - Identity column.  Autonum.
   * `split_id` - Foreign key to `tbl_split`.
