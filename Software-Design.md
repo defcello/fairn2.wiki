@@ -18,7 +18,7 @@ I am a huge fan of the MVC design pattern, so here we go!
   * `name` - VarChar().
   * `accounttype_id` - Foreign key to `tbl_accounttype`.
   * `expensetype_id` - Foreign key to `tbl_expensetype`.  `NULL` if the account is not of type "expense".
-  * `householdaccount_id` - Foreign key to `tbl_account`.  Indicates which "household cash" account this account belongs to.
+  * `household_account_id` - Foreign key to `tbl_account`.  Indicates which "household cash" account this account belongs to.
   * `datecreated` - Date/Time.  When the account was created.
 1. **tbl_account_person** - Associates people to accounts.  Done here since household accounts may have multiple persons (residents).
   * `id` - Identity column.  Autonum.
@@ -63,7 +63,7 @@ I am a huge fan of the MVC design pattern, so here we go!
   * `percentage` - Float.  The sum of `percentage`s across all `account_id`s for a single `expensesplit_id` should always be 100%.
 1. **tbl_splittype** - Records of types of expense splits.
   * `id` - Identity column.  Autonum.
-  * `name` - VarChar().  Name for the type.  For example, "Per Party", "Per Person", "Per Square Footage", "Custom Percentage", "Function".
+  * `name` - VarChar().  Name for the type.  For example: "Per Account", "Per Resident", "Per Square Footage", or "Custom Percentage".
 
 ### Probably not going to use these tables...
 1. _**tbl_splitcustfunction** - Records of functions for conducting splits of expenses._
@@ -82,34 +82,47 @@ Let's consider a $200 electric bill from Appalachian Power for a household with 
 
 1. Initialize rows:
   * `tbl_person` has 2 records: one for Joseph and one for Mary.
-  * `tbl_account` has 6 records:
-    1. `name="Appalachian Power", accounttype="expense", expensetype="Electric Bill"`
-    1. `name="Awesomest House on Earth", partytype="household cash"`
-    1. `name="Joseph's Account", accounttype="party cash"`
-    1. `name="Joseph's Income", accounttype="income"`
-    1. `name="Mary's Account", accounttype="party cash"`
-    1. `name="Mary's Income", accounttype="income"`
-  * `tbl_expensetype` has 1 record "Electric Bill".
-  * `tbl_splittype` has 1 record "By Person".
-  * `tbl_split` has 1 record: the `splittype_id` for "By Person".
+  * `tbl_account` has 8 records:
+    1. `name="Appalachian Power", accounttype_id="expense", expensetype="Electric Bill"`
+    1. `name="Awesomest House on Earth", accounttype_id="household cash"`
+    1. `name="Joseph's Account", accounttype_id="party cash", household_account_id="Awesomest House on Earth"`
+    1. `name="Joseph's Income", accounttype_id="income"`
+    1. `name="Joseph's Withdraw", accounttype_id="expense", expensetype="Withdraw"`
+    1. `name="Mary's Account", accounttype_id="party cash", household_account_id="Awesomest House on Earth"`
+    1. `name="Mary's Income", accounttype_id="income"`
+    1. `name="Mary's Withdraw", accounttype_id="expense", expensetype="Withdraw"`
+  * `tbl_account_person` has 8 records:
+    1. `account_id="Awesomest House on Earth", person_id="Joseph"`
+    1. `account_id="Awesomest House on Earth", person_id="Mary"`
+    1. `account_id="Joseph's Account", person_id="Joseph"`
+    1. `account_id="Joseph's Income", person_id="Joseph"`
+    1. `account_id="Joseph's Withdraw", person_id="Joseph"`
+    1. `account_id="Mary's Account", person_id="Mary"`
+    1. `account_id="Mary's Income", person_id="Mary"`
+    1. `account_id="Mary's Withdraw", person_id="Mary"`
+  * `tbl_expensetype` has 2 records:
+    1. `name="Electric Bill"`
+    1. `name="Withdraw"`
+  * `tbl_splittype` has 1 record "By Resident".
+  * `tbl_split` has 1 record: the `splittype_id` for "By Resident".
 1. Log expense:
   * `tbl_ledger` gets 1 new record:
-    1. `src_account="Awesomest House on Earth", dst_account="Appalachian Power", amount="$200", parent_ledger=NULL, split="By Person"`
+    1. `id=0, src_account_id="Awesomest House on Earth", dst_account_id="Appalachian Power", amount="$200.00", parent_ledger_id=NULL, split_id="By Person"`
 1. Split expense:
   * `tbl_ledger` gets 2 new records:
-    1. `src_account="Joseph is Awesome", dst_account="Awesomest House on Earth", amount="$100", parent_ledger=<The $200 transaction from household cash to electric company>, split=NULL`
-    1. `src_account="Mary is More Awesome", dst_account="Awesomest House on Earth", amount="$100", parent_ledger=<The $200 transaction from household cash to electric company>, split=NULL`
-1. Joseph paid the bill:
+    1. `src_account_id="Joseph's Account", dst_account_id="Awesomest House on Earth", amount="$100.00", parent_ledger_id=0, split_id=NULL`
+    1. `src_account_id="Mary's Account", dst_account_id="Awesomest House on Earth", amount="$100.00", parent_ledger_id=0, split_id=NULL`
+1. Joseph paid the bill, a.k.a. the balance on his account +$100.00:
   * `tbl_ledger` gets 1 new record:
-    1. `src_account="Joseph's Income", dst_account="Joseph is Awesome", amount="$200", parent_ledger=<The $200 transaction from household cash to electric company>, split=NULL`
-1. Mary pays her share of the bill:
+    1. `src_account_id="Joseph's Income", dst_account="Joseph's Account", amount="$200", parent_ledger_id=NULL, split=NULL`
+1. Mary pays her share of the bill, a.k.a. the balance on her account:
   * `tbl_ledger` gets 1 new record:
-    1. `src_account="Mary's Income", dst_account="Mary is More Awesome", amount="$100", parent_ledger=<The $200 transaction from household cash to electric company>, split=NULL`
-1. Joseph withdraws his $100 overpay:
+    1. `src_account_id="Mary's Income", dst_account_id="Mary's Account", amount="$100", parent_ledger_id=NULL, split_id=NULL`
+1. Joseph withdraws his $100 overpay, which can only be done once the sum of balances on all "party cash" accounts associated with the "household cash" account reaches a value >$100:
   * `tbl_ledger` gets 1 new record:
-    1. `src_account="Joseph is Awesome", dst_account="Joseph's Income", amount="$100", parent_ledger=NULL, split=NULL`
+    1. `src_account_id="Joseph's Account", dst_account_id="Joseph's Withdraw", amount="$100", parent_ledger_id=NULL, split_id=NULL`
 
+Looks good!  A few ideas I have that I'm not going to apply right now:
 
-At this point.
-
-**<<<< UNDER CONSTRUCTION >>>>**
+1. Move the `src_account_id` and `dst_account_id` columns of `tbl_ledger` to a new table `tbl_accounttransfer` that `tbl_ledger` references.  This way, the model has built-in protection against invalid transfers by only supporting pre-approved routes defined in `tbl_accounttransfer`.
+1. The logic for splits is most likely going to change since I want to be able to support complex splits such as "First $50 of water bill splits by square footage and the rest splits per resident".
