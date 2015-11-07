@@ -12,9 +12,7 @@ I am a huge fan of the MVC design pattern, so here we go!
 
 ## Database
 
-### Tables:
-
-#### Core
+### Core Tables
 1. **tbl_ledger** - Records of movements of money between accounts, a.k.a. transactions.
   * `id` - Identity column.  Autonum.
   * `src_account_id` - Foreign key to `tbl_account`.  Source of the money being moved.
@@ -27,7 +25,8 @@ I am a huge fan of the MVC design pattern, so here we go!
   * `notes` - VarChar().  May be `NULL`.
 1. **tbl_account** - Records of accounts.
   * `id` - Identity column.  Autonum.
-  * `person_id` - Foreign key to `tbl_person`.  Indicates who owns this account.
+  * `name` - VarChar().
+  * `person_id` - Foreign key to `tbl_person`.  Indicates who owns this account.  May be `NULL` for "expense" accounts.
   * `accounttype_id` - Foreign key to `tbl_accounttype`.
   * `expensetype_id` - Foreign key to `tbl_expensetype`.  `NULL` if the account is not of type "expense".
   * `householdaccount_id` - Foreign key to `tbl_account`.  Indicates which "household cash" account this account belongs to.
@@ -42,7 +41,7 @@ I am a huge fan of the MVC design pattern, so here we go!
   * `id` - Identity column.  Autonum.
   * `splittype_id` - Foreign key to `tbl_splittype`.  Tells the controller how to generate the split.
 
-#### Modifiers
+### Modifier Tables
 1. **tbl_accounttype** - Records of account types.
   * `id` - Identity column.  Autonum.
   * `name` - VarChar().  There will be 4 types of accounts: "expense", "household cash", "party cash", and "income".
@@ -63,7 +62,7 @@ I am a huge fan of the MVC design pattern, so here we go!
   * `id` - Identity column.  Autonum.
   * `name` - VarChar().  Name for the type.  For example, "Per Party", "Per Person", "Per Square Footage", "Custom Percentage", "Function".
 
-#### Recycle bin.
+### Probably not going to use these tables...
 _1. **tbl_splitcustfunction** - Records of functions for conducting splits of expenses._
   _* `id` - Identity column.  Autonum._
   _* `split_id` - Foreign key to `tbl_split`._
@@ -80,7 +79,7 @@ Let's consider a $200 electric bill from Appalachian Power for a household with 
 
 1. Initialize rows:
   * `tbl_person` has 2 records: one for Joseph and one for Mary.
-  * `tbl_party` has 4 records:
+  * `tbl_account` has 4 records:
     1. `name="Appalachian Power", partytype="financial"`
     1. `name="Joseph is Awesome", partytype="financial"`
     1. `name="Mary is More Awesome", partytype="financial"`
