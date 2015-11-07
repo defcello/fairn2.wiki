@@ -40,7 +40,7 @@ I am a huge fan of the MVC design pattern, so here we go!
   * `firstname` - VarChar().
   * `datecreated` - Date/Time.
   * `email` - VarChar().
-1. **tbl_split** - Records of various expense splits.
+1. **tbl_split** - Records of various expense splits.  This table will get populated as I get into the implementation and see possible approaches for implementing splits.
   * `id` - Identity column.  Autonum.
   * `splittype_id` - Foreign key to `tbl_splittype`.  Tells the controller how to generate the split.
 
