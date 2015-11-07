@@ -50,25 +50,25 @@ I am a huge fan of the MVC design pattern, so here we go!
 1. **tbl_accounttype** - Records of account types.
   * `id` - Identity column.  Autonum.
   * `name` - VarChar().  There will be 4 types of accounts: "expense", "household cash", "party cash", and "income".
-1. **tbl_partytype** - Records of types of financial parties.
-  * `id` - Identity column.  Autonum.
-  * `name` - VarChar().  Right now, will only be "household" or "financial".
-1. **tbl_expensetype** - Records of types of expenses.  For example, "Electric Bill" and "Water Bill".
-  * `id` - Identity column.  Autonum.
-  * `name` - VarChar()
 1. **tbl_expensesplitdefault** - Records of default expense splits.
   * `id` - Identity column.  Autonum.
   * `user_account_id` - Foreign key to `tbl_account`.  Indicates the user this default is associated with.  Important for providing defaults on a per-person/per-household basis.  May be `NULL` for a generic default.
   * `expense_account_id` - Foreign key to `tbl_account`.  Indicates the expense account this default is associated with.
   * `split_id` - Foreign key to `tbl_split`.
-1. **tbl_splittype** - Records of types of expense splits.
+1. **tbl_expensetype** - Records of types of expenses.  For example, "Electric Bill" and "Water Bill".
   * `id` - Identity column.  Autonum.
-  * `name` - VarChar().  Name for the type.  For example, "Per Party", "Per Person", "Per Square Footage", "Custom Percentage", "Function".
+  * `name` - VarChar()
+1. **tbl_partytype** - Records of types of financial parties.
+  * `id` - Identity column.  Autonum.
+  * `name` - VarChar().  Right now, will only be "household" or "financial".
 1. **tbl_splitcustpercent** - Records of splits for each person for each expense split.
   * `id` - Identity column.  Autonum.
   * `split_id` - Foreign key to `tbl_split`.
   * `account_id` - Foreign key to `tbl_account`.
   * `percentage` - Float.  The sum of `percentage`s across all `account_id`s for a single `expensesplit_id` should always be 100%.
+1. **tbl_splittype** - Records of types of expense splits.
+  * `id` - Identity column.  Autonum.
+  * `name` - VarChar().  Name for the type.  For example, "Per Party", "Per Person", "Per Square Footage", "Custom Percentage", "Function".
 
 #### Recycle bin.
 _1. **tbl_splitcustfunction** - Records of functions for conducting splits of expenses._
