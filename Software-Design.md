@@ -13,6 +13,17 @@ I am a huge fan of the MVC design pattern, so here we go!
 ## Database
 
 ### Core Tables
+1. **tbl_account** - Records of accounts.
+  * `id` - Identity column.  Autonum.
+  * `name` - VarChar().
+  * `accounttype_id` - Foreign key to `tbl_accounttype`.
+  * `expensetype_id` - Foreign key to `tbl_expensetype`.  `NULL` if the account is not of type "expense".
+  * `householdaccount_id` - Foreign key to `tbl_account`.  Indicates which "household cash" account this account belongs to.
+  * `datecreated` - Date/Time.  When the account was created.
+1. **tbl_account_person - Associates people to accounts.  Done here since household accounts may have multiple persons (residents).
+  * `id` - Identity column.  Autonum.
+  * `account_id` - Foreign key to `tbl_account`.
+  * `person_id` - Foreign key to `tbl_person`.  Indicates who owns this account.  May be `NULL` for "expense" accounts.
 1. **tbl_ledger** - Records of movements of money between accounts, a.k.a. transactions.
   * `id` - Identity column.  Autonum.
   * `src_account_id` - Foreign key to `tbl_account`.  Source of the money being moved.
@@ -23,14 +34,6 @@ I am a huge fan of the MVC design pattern, so here we go!
   * `parent_ledger_id` - Foreign key to `tbl_ledger`.  Indicates the transaction that initiated the transfer.
   * `split_id` - Foreign key to `tbl_split`.  Indicates what split was used to distribute the amount to the party accounts.  `NULL` if this transaction does NOT get split.
   * `notes` - VarChar().  May be `NULL`.
-1. **tbl_account** - Records of accounts.
-  * `id` - Identity column.  Autonum.
-  * `name` - VarChar().
-  * `person_id` - Foreign key to `tbl_person`.  Indicates who owns this account.  May be `NULL` for "expense" accounts.
-  * `accounttype_id` - Foreign key to `tbl_accounttype`.
-  * `expensetype_id` - Foreign key to `tbl_expensetype`.  `NULL` if the account is not of type "expense".
-  * `householdaccount_id` - Foreign key to `tbl_account`.  Indicates which "household cash" account this account belongs to.
-  * `datecreated` - Date/Time.  When the account was created.
 1. **tbl_person** - Records of the people involved with this system.
   * `id` - Identity column.  Autonum.
   * `lastname` - VarChar().
@@ -79,25 +82,16 @@ Let's consider a $200 electric bill from Appalachian Power for a household with 
 
 1. Initialize rows:
   * `tbl_person` has 2 records: one for Joseph and one for Mary.
-  * `tbl_account` has 4 records:
-    1. `name="Appalachian Power", partytype="financial"`
-    1. `name="Joseph is Awesome", partytype="financial"`
-    1. `name="Mary is More Awesome", partytype="financial"`
-    1. `name="Awesomest House on Earth", partytype="household"`
-  * `tbl_party_person` has 2 records associating Mary and Joseph to their respective parties "Mary is More Awesome" and "Joseph is Awesome".
-  * `tbl_party_party` has 2 records associating parties "Mary is More Awesome" and "Joseph is Awesome" as child parties of the household party.
   * `tbl_account` has 6 records:
-    1. `accounttype="household cash", party="Awesomest House on Earth"`
-    1. `accounttype="party cash", party="Joseph is Awesome"`
-    1. `accounttype="party cash", party="Mary is More Awesome"`
-    1. `accounttype="expense", party="Appalachian Power", expensetype="Electric Bill"`
-    1. `accounttype="income", party="Joseph's Income"`
-    1. `accounttype="income", party="Mary's Income"`
+    1. `name="Appalachian Power", accounttype="expense", expensetype="Electric Bill"`
+    1. `name="Joseph's Account", accounttype="party cash"`
+    1. `name="Joseph's Income", accounttype="income"`
+    1. `name="Mary's Account", accounttype="party cash"`
+    1. `name="Mary's Income", accounttype="income"`
+    1. `name="Awesomest House on Earth", partytype="household cash"`
   * `tbl_expensetype` has 1 record "Electric Bill".
   * `tbl_splittype` has 1 record "By Person".
   * `tbl_split` has 1 record: the `splittype_id` for "By Person".
-  * `tbl_expensesplitdefault` has 1 record:
-    1. `user_account="Awesomest House on Earth", expense_account="Appalachian Power", split="By Person"`
 1. Log expense:
   * `tbl_ledger` gets 1 new record:
     1. `src_account="Awesomest House on Earth", dst_account="Appalachian Power", amount="$200", parent_ledger=NULL, split="By Person"`
